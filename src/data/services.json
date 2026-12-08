@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "Clase individual",
+    "description": "Clase personalizada de surf",
+    "duration": 60,
+    "price": 25000,
+    "category": "Individual",
+    "available": true
+  },
+  {
+    "id": 2,
+    "name": "Clase grupal",
+    "description": "Clase de surf para grupos. Precio por persona",
+    "duration": 90,
+    "price": 18000,
+    "category": "Grupal",
+    "available": true
+  },
+  {
+    "id": 3,
+    "name": "Clase para principiantes",
+    "description": "Introducción al surf para principiantes",
+    "duration": 90,
+    "price": 20000,
+    "category": "Principiantes",
+    "available": true
+  },
+  {
+    "id": 4,
+    "name": "Alquiler de tabla",
+    "description": "Alquiler de tabla de surf",
+    "duration": 60,
+    "price": 8000,
+    "category": "Alquiler",
+    "available": true
+  }
+]
