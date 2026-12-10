@@ -37,10 +37,10 @@ class ServiceManager {
             ? Math.max(...this.services.map(service => service.id)) + 1
             : 1;
 
-        const newService = {
-            id: newId,
-            ...serviceData
-        };
+       const newService = {
+    ...serviceData,
+    id: newId
+};
 
         this.services.push(newService);
 
