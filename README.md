@@ -1,15 +1,15 @@
-
-# Surf Mar Azul – Service Manager
+# Surf Mar Azul – Service Manager API
 
 ## Descripción
 
-Proyecto desarrollado con Node.js para administrar los servicios de una escuela de surf llamada Surf Mar Azul.
+Proyecto desarrollado con Node.js y Express para administrar los servicios de una escuela de surf llamada Surf Mar Azul.
 
-Permite consultar, agregar, modificar y eliminar servicios mediante una clase llamada `ServiceManager`.
+Permite consultar, filtrar, agregar, modificar y eliminar servicios mediante una API REST, utilizando una clase llamada `ServiceManager`.
 
 ## Tecnologías utilizadas
 
 - Node.js
+- Express
 - JavaScript (ESM)
 - dotenv
 - JSON
@@ -32,10 +32,16 @@ NODE_ENV=development
 
 ## Ejecución
 
-Para ejecutar el proyecto:
+Para iniciar el servidor:
 
 ```bash
-node src/app.js
+npm start
+```
+
+El servidor estará disponible en:
+
+```text
+http://localhost:8080
 ```
 
 ## Variables de entorno
@@ -55,40 +61,79 @@ Cada servicio contiene los siguientes campos:
 - `duration`: duración en minutos.
 - `price`: precio.
 - `category`: categoría.
+- `maxStudents`: cantidad máxima de alumnos permitidos por clase grupal (6 alumnos).
 - `available`: disponibilidad.
 
-## Métodos de ServiceManager
+## Endpoints REST
+
+La API permite gestionar los servicios mediante las siguientes rutas:
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/services` | Obtiene todos los servicios. |
+| GET | `/api/services?category=Grupal` | Filtra por categoría. |
+| GET | `/api/services?available=true` | Filtra por disponibilidad. |
+| GET | `/api/services/:sid` | Busca un servicio por ID. |
+| POST | `/api/services` | Crea un nuevo servicio. |
+| PUT | `/api/services/:sid` | Modifica un servicio existente. |
+| DELETE | `/api/services/:sid` | Elimina un servicio. |
+
+### Ejemplos de peticiones
+
+**GET – Obtener todos los servicios**
+
+```http
+GET http://localhost:8080/api/services
+```
+
+**GET – Buscar por ID**
+
+```http
+GET http://localhost:8080/api/services/2
+```
+
+**POST – Crear un servicio**
+
+```json
+{
+  "name": "Clase infantil",
+  "description": "Clase de surf para niños",
+  "duration": 60,
+  "price": 18000,
+  "category": "Infantil",
+  "available": true
+}
+```
+
+El ID se genera automáticamente.
+
+**PUT – Modificar un servicio**
+
+```json
+{
+  "price": 22000
+}
+```
+
+**DELETE – Eliminar un servicio**
+
+```http
+DELETE http://localhost:8080/api/services/2
+```
+
+## Códigos de respuesta HTTP
+
+- `200`: petición exitosa.
+- `201`: servicio creado correctamente.
+- `400`: faltan datos obligatorios.
+- `404`: servicio no encontrado.
+
+## ServiceManager
+
+La clase `ServiceManager` contiene la lógica para administrar los servicios:
 
 - `getServices()`: devuelve todos los servicios.
 - `getServiceById(id)`: busca un servicio por su ID.
 - `addService(serviceData)`: agrega un servicio y genera su ID automáticamente.
 - `updateService(id, updatedData)`: modifica los datos de un servicio sin permitir cambiar su ID.
 - `deleteService(id)`: elimina un servicio.
-
-### Ejemplos de uso
-
-```js
-// Consultar todos los servicios
-manager.getServices();
-
-// Buscar un servicio
-manager.getServiceById(1);
-
-// Agregar un servicio
-manager.addService({
-    name: 'Clase infantil',
-    description: 'Clase de surf para niños',
-    duration: 60,
-    price: 18000,
-    category: 'Infantil',
-    available: true
-});
-
-// Modificar un servicio
-manager.updateService(2, {
-    price: 20000
-});
-
-// Eliminar un servicio
-manager.deleteService(4);
-```

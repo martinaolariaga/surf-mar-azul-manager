@@ -15,6 +15,7 @@
     "duration": 90,
     "price": 18000,
     "category": "Grupal",
+    "maxStudents": 6,
     "available": true
   },
   {
