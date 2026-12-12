@@ -1,20 +1,18 @@
-# Surf Mar Azul – Service Manager API
+# Surf Mar Azul – API de Servicios y Reservas
 
 ## Descripción
 
-Proyecto desarrollado con Node.js y Express para administrar los servicios de una escuela de surf llamada Surf Mar Azul.
+API REST desarrollada con Node.js y Express para administrar los servicios y las reservas de una escuela de surf.
 
-Permite consultar, filtrar, agregar, modificar y eliminar servicios mediante una API REST, utilizando una clase llamada `ServiceManager`.
-
-Los servicios se almacenan en memoria durante la ejecución del servidor.
+Los datos se almacenan en archivos JSON mediante FileSystem, por lo que se mantienen aunque se reinicie el servidor.
 
 ## Tecnologías utilizadas
 
 - Node.js
 - Express 5
-- JavaScript (ESM)
+- JavaScript (ES Modules)
 - dotenv
-- JSON
+- FileSystem
 
 ## Instalación
 
@@ -25,124 +23,45 @@ Los servicios se almacenan en memoria durante la ejecución del servidor.
 npm install
 ```
 
-3. Crear un archivo `.env` a partir de `.env.example` y configurar las variables:
-
-```env
-PORT=8080
-NODE_ENV=development
-```
+3. Crear un archivo `.env` tomando como referencia `.env.example`.
 
 ## Ejecución
-
-Para iniciar el servidor:
 
 ```bash
 npm start
 ```
 
-El servidor estará disponible en:
+Servidor disponible en `http://localhost:8080`.
 
-```text
-http://localhost:8080
-```
+## Endpoints
 
-## Variables de entorno
-
-| Variable | Descripción |
-|---|---|
-| PORT | Puerto de la aplicación |
-| NODE_ENV | Entorno de ejecución |
-
-## Recurso: Services
-
-Cada servicio contiene los siguientes campos:
-
-- `id`: identificador único.
-- `name`: nombre del servicio.
-- `description`: descripción.
-- `duration`: duración en minutos.
-- `price`: precio.
-- `category`: categoría.
-- `maxStudents`: cantidad máxima de alumnos permitidos por clase grupal (6 alumnos).
-- `available`: disponibilidad.
-
-## Endpoints REST
+### Servicios
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/services` | Obtiene todos los servicios. |
-| GET | `/api/services?category=Grupal` | Filtra por categoría. |
-| GET | `/api/services?available=true` | Filtra por disponibilidad. |
-| GET | `/api/services?category=Grupal&available=true` | Filtra por categoría y disponibilidad. |
-| GET | `/api/services/:sid` | Busca un servicio por ID. |
-| POST | `/api/services` | Crea un nuevo servicio. |
-| PUT | `/api/services/:sid` | Modifica un servicio existente. |
-| DELETE | `/api/services/:sid` | Elimina un servicio. |
+| GET | `/api/services` | Obtener todos los servicios |
+| GET | `/api/services/:sid` | Buscar servicio por ID |
+| POST | `/api/services` | Crear servicio |
+| PUT | `/api/services/:sid` | Actualizar servicio |
+| DELETE | `/api/services/:sid` | Eliminar servicio |
 
-### Ejemplos de peticiones
+### Reservas
 
-**GET – Obtener todos los servicios**
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/bookings` | Crear reserva |
+| GET | `/api/bookings/:bid` | Buscar reserva por ID |
+| POST | `/api/bookings/:bid/services/:sid` | Agregar servicio a una reserva |
 
-```http
-GET http://localhost:8080/api/services
-```
+## Persistencia
 
-**GET – Buscar por ID**
+Los datos se guardan en:
 
-```http
-GET http://localhost:8080/api/services/2
-```
+- `src/data/services.json`
+- `src/data/bookings.json`
 
-**POST – Crear un servicio**
+Los IDs se generan automáticamente. Al agregar un servicio repetido a una reserva, se incrementa su cantidad.
 
-```json
-{
-  "name": "Clase infantil",
-  "description": "Clase de surf para niños",
-  "duration": 60,
-  "price": 18000,
-  "category": "Infantil",
-  "available": true
-}
-```
-
-El ID se genera automáticamente.
-
-**PUT – Modificar un servicio**
-
-```json
-{
-  "price": 22000
-}
-```
-
-**DELETE – Eliminar un servicio**
-
-```http
-DELETE http://localhost:8080/api/services/2
-```
-
-## Códigos de respuesta HTTP
-
-- `200`: petición exitosa.
-- `201`: servicio creado correctamente.
-- `400`: datos obligatorios faltantes o identificador inválido.
-- `404`: servicio no encontrado.
-
-Ejemplo de respuesta para un identificador inválido:
-
-```json
-{
-  "error": "El ID debe ser un número entero positivo"
-}
-```
-
-## ServiceManager
-
-La clase `ServiceManager` contiene la lógica para administrar los servicios:
-
-- `getServices()`: devuelve todos los servicios.
-- `getServiceById(id)`: busca un servicio por su ID.
-- `addService(serviceData)`: agrega un servicio y genera su ID automáticamente.
-- `updateService(id, updatedData)`: modifica los datos de un servicio sin permitir cambiar su ID.
-- `deleteService(id)`: elimina un servicio.
+## Autor
+Martina Olariaga
+Proyecto desarrollado como parte del curso Backend 1.

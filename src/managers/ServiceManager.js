@@ -1,20 +1,43 @@
 
-import servicesData from '../data/services.json' with { type: 'json' };
+import fs from 'fs/promises';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const servicesFilePath = path.join(__dirname, '../data/services.json');
 
 class ServiceManager {
-    constructor() {
-        this.services = servicesData;
+
+    
+    async readServices() {
+        const data = await fs.readFile(servicesFilePath, 'utf-8');
+        return JSON.parse(data);
     }
 
-    getServices() {
-        return this.services;
+    
+    async saveServices(services) {
+        await fs.writeFile(
+            servicesFilePath,
+            JSON.stringify(services, null, 2)
+        );
     }
 
-    getServiceById(id) {
-        return this.services.find(service => service.id === id) || null;
+    
+    async getServices() {
+        return await this.readServices();
     }
 
-    addService(serviceData) {
+    
+    async getServiceById(id) {
+        const services = await this.readServices();
+
+        return services.find(service => service.id === id) || null;
+    }
+
+    
+    async addService(serviceData) {
         const requiredFields = [
             'name',
             'description',
@@ -33,51 +56,67 @@ class ServiceManager {
             throw new Error('Faltan datos obligatorios para crear el servicio');
         }
 
-        const newId = this.services.length > 0
-            ? Math.max(...this.services.map(service => service.id)) + 1
+        const services = await this.readServices();
+
+        const newId = services.length > 0
+            ? Math.max(...services.map(service => service.id)) + 1
             : 1;
 
-       const newService = {
-    ...serviceData,
-    id: newId
-};
+        const newService = {
+            ...serviceData,
+            id: newId
+        };
 
-        this.services.push(newService);
+        services.push(newService);
+
+        await this.saveServices(services);
 
         return newService;
     }
 
-    updateService(id, updatedData) {
-    const serviceIndex = this.services.findIndex(
-        service => service.id === id
-    );
+    
+    async updateService(id, updatedData) {
+        const services = await this.readServices();
 
-    if (serviceIndex === -1) {
-        return null;
+        const serviceIndex = services.findIndex(
+            service => service.id === id
+        );
+
+        if (serviceIndex === -1) {
+            return null;
+        }
+
+        const { id: ignoredId, ...dataToUpdate } = updatedData;
+
+        services[serviceIndex] = {
+            ...services[serviceIndex],
+            ...dataToUpdate,
+            id
+        };
+
+        await this.saveServices(services);
+
+        return services[serviceIndex];
     }
 
-    const { id: ignoredId, ...dataToUpdate } = updatedData;
+    
+    async deleteService(id) {
+        const services = await this.readServices();
 
-    this.services[serviceIndex] = {
-        ...this.services[serviceIndex],
-        ...dataToUpdate,
-        id
-    };
+        const serviceIndex = services.findIndex(
+            service => service.id === id
+        );
 
-    return this.services[serviceIndex];
-}
+        if (serviceIndex === -1) {
+            return null;
+        }
 
- deleteService(id) {
-    const serviceIndex = this.services.findIndex(
-        service => service.id === id
-    );
+        const deletedService = services.splice(serviceIndex, 1)[0];
 
-    if (serviceIndex === -1) {
-        return null;
+        await this.saveServices(services);
+
+        return deletedService;
     }
-
-    return this.services.splice(serviceIndex, 1)[0];
-}
 }
 
 export default ServiceManager;
