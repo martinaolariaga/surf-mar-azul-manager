@@ -10,13 +10,20 @@ const servicesFilePath = path.join(__dirname, '../data/services.json');
 
 class ServiceManager {
 
-    
     async readServices() {
+    try {
         const data = await fs.readFile(servicesFilePath, 'utf-8');
         return JSON.parse(data);
-    }
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            await fs.writeFile(servicesFilePath, '[]');
+            return [];
+        }
 
-    
+        throw error;
+    }
+}
+
     async saveServices(services) {
         await fs.writeFile(
             servicesFilePath,
@@ -24,19 +31,30 @@ class ServiceManager {
         );
     }
 
-    
-    async getServices() {
-        return await this.readServices();
+    async getServices(filters = {}) {
+        let services = await this.readServices();
+
+        if (filters.category) {
+            services = services.filter(
+                service => service.category === filters.category
+            );
+        }
+
+        if (filters.available !== undefined) {
+            services = services.filter(
+                service => service.available === (filters.available === 'true')
+            );
+        }
+
+        return services;
     }
 
-    
     async getServiceById(id) {
         const services = await this.readServices();
 
         return services.find(service => service.id === id) || null;
     }
 
-    
     async addService(serviceData) {
         const requiredFields = [
             'name',
@@ -74,7 +92,6 @@ class ServiceManager {
         return newService;
     }
 
-    
     async updateService(id, updatedData) {
         const services = await this.readServices();
 
@@ -84,6 +101,24 @@ class ServiceManager {
 
         if (serviceIndex === -1) {
             return null;
+        }
+
+        const requiredFields = [
+            'name',
+            'description',
+            'duration',
+            'price',
+            'category',
+            'available'
+        ];
+
+        const hasAllFields = requiredFields.every(
+            field => updatedData[field] !== undefined &&
+                     updatedData[field] !== null
+        );
+
+        if (!hasAllFields) {
+            throw new Error('Faltan datos obligatorios para actualizar el servicio');
         }
 
         const { id: ignoredId, ...dataToUpdate } = updatedData;
@@ -99,7 +134,6 @@ class ServiceManager {
         return services[serviceIndex];
     }
 
-    
     async deleteService(id) {
         const services = await this.readServices();
 

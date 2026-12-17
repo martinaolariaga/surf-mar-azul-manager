@@ -9,13 +9,22 @@ const bookingsFilePath = path.join(__dirname, '../data/bookings.json');
 
 class BookingManager {
 
-    // Leer reservas desde el archivo JSON
-    async readBookings() {
+    
+   async readBookings() {
+    try {
         const data = await fs.readFile(bookingsFilePath, 'utf-8');
         return JSON.parse(data);
-    }
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            await fs.writeFile(bookingsFilePath, '[]');
+            return [];
+        }
 
-    // Guardar reservas en el archivo JSON
+        throw error;
+    }
+}
+
+    
     async saveBookings(bookings) {
         await fs.writeFile(
             bookingsFilePath,
@@ -23,7 +32,7 @@ class BookingManager {
         );
     }
 
-    // Crear una nueva reserva
+
     async createBooking(bookingData) {
         const requiredFields = [
             'clientName',
@@ -68,14 +77,13 @@ class BookingManager {
         return newBooking;
     }
 
-    // Buscar una reserva por ID
+
     async getBookingById(id) {
         const bookings = await this.readBookings();
 
         return bookings.find(booking => booking.id === id) || null;
     }
 
-    // Agregar un servicio a una reserva
     async addServiceToBooking(bookingId, serviceId) {
         const bookings = await this.readBookings();
 
